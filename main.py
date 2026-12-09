@@ -64,6 +64,26 @@ from userbot_service import (
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s")
 logger = logging.getLogger("sanskari-content-saver")
+class _RuntimeLogCapture(logging.Handler):
+    def __init__(self, max_lines: int = 40):
+        super().__init__()
+        self.max_lines = max_lines
+        self.lines = []
+
+    def emit(self, record):
+        try:
+            msg = self.format(record)
+            self.lines.append(msg)
+            if len(self.lines) > self.max_lines:
+                self.lines = self.lines[-self.max_lines:]
+        except Exception:
+            pass
+
+
+_log_capture = _RuntimeLogCapture(max_lines=40)
+_log_capture.setFormatter(logging.Formatter("%(asctime)s | %(levelname)s | %(message)s"))
+logger.addHandler(_log_capture)
+
 
 
 def free_trial_expired_message(uid: int) -> str:
@@ -888,16 +908,18 @@ async def cmd_livelog(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
         await update.message.reply_text("⛔ यह कमांड सिर्फ़ Owner और Admin के लिए है।")
         return
     t = store.task
-    recent_lines = list((t.error_logs or store.last_error_logs)[-15:])
     status_line = (
-        f"Stage: {t.stage} | {t.current_index}/{max(1, t.total_count)} | "
-        f"{t.percent:.0f}% | File: {t.current_file or 'None'}"
+        f"[LIVE] Stage={t.stage} | {t.current_index}/{max(1, t.total_count)} | "
+        f"{t.percent:.0f}% | File={t.current_file or 'None'}"
         if t.active
-        else f"Idle | Last Mode: {t.mode_label or 'None'} | Uploaded: {t.uploaded_count} | Errors: {t.error_count}"
+        else f"[IDLE] LastMode={t.mode_label or 'None'} | Uploaded={t.uploaded_count} | Errors={t.error_count}"
     )
-    log_payload = "\n".join([status_line] + recent_lines) if recent_lines else status_line
+    captured = list(_log_capture.lines[-15:])
+    extra_errs = list((t.error_logs or store.last_error_logs)[-10:])
+    combined = [status_line] + captured + extra_errs
+    log_payload = "\n".join(combined)
     await update.message.reply_text(
-        "📜 *Live Log (कॉपी करने के लिए नीचे बॉक्स पर टैप करें):*\n"
+        "📜 *Render Live Log (कॉपी करने के लिए नीचे बॉक्स पर टैप करें):*\n"
         f"```text\n{log_payload[:3500]}\n```",
         parse_mode=ParseMode.MARKDOWN,
     )
@@ -1782,7 +1804,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         end_id = pending.get("end_id")
         create_topics = bool(pending.get("create_all_topics", False))
         mode_lbl = pending.get("mode_label", "All Media (Simple Mode)")
-        await query.edit_message_text("🟢 *Simple Mode* चुना गया — डाउनलोड/अपलोड शुरू हो रहा है...", parse_mode=ParseMode.MARKDOWN)
+        await query.edit_message_text("*Simple Mode* चुना गया — डाउनलोड/अपलोड शुरू हो रहा है...", parse_mode=ParseMode.MARKDOWN)
         if chat_ref:
             await _execute_transfer_batch(update, uid, mode_lbl, chat_ref, start_id=start_id, end_id=end_id, create_all_topics=create_topics)
         return
@@ -1790,7 +1812,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
     if data == "cstyle_custom":
         prefs.style_mode = "custom"
         await query.edit_message_text(
-            "🟢 *Custom Mode* चुनें — इनमें से किस रंग थीम में अपलोड करना है?",
+            "*Custom Mode* चुनें — इनमें से किस रंग थीम में अपलोड करना है?",
             parse_mode=ParseMode.MARKDOWN,
             reply_markup=custom_color_theme_keyboard(),
         )
@@ -1807,7 +1829,7 @@ async def handle_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
         end_id = pending.get("end_id")
         create_topics = bool(pending.get("create_all_topics", False))
         mode_lbl = pending.get("mode_label", f"All Media ({theme_name})")
-        await query.edit_message_text(f"🟢 Theme `{theme_name}` सेट हो गया — डाउनलोड/अपलोड शुरू हो रहा है...", parse_mode=ParseMode.MARKDOWN)
+        await query.edit_message_text(f"Theme `{theme_name}` सेट हो गया — डाउनलोड/अपलोड शुरू हो रहा है...", parse_mode=ParseMode.MARKDOWN)
         if chat_ref:
             await _execute_transfer_batch(update, uid, mode_lbl, chat_ref, start_id=start_id, end_id=end_id, create_all_topics=create_topics)
         return
@@ -2543,63 +2565,91 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
     button_map = {
         "🔗 Single Link": start_single_flow,
-        "🟢 🔗 Single Link": start_single_flow,
+        "📥 All Media": start_allmedia_flow,
+        "🧵 Topic Transfer": start_topic_flow,
+        "⚙️ Custom Setting": cmd_settings,
+        "🎯 Set Target": cmd_settarget,
+        "☁️ Drive Mode": cmd_drive,
+        "📊 Live Status": cmd_status,
+        "⏸ Pause / ▶️ Resume": lambda u, c: u.message.reply_text("⏸ Paused" if store.task.active else "ℹ️ अभी कोई active टास्क नहीं चल रहा है।"),
+        "🛑 Stop Task": cmd_stop,
+        "🎟 Generate VIP": cmd_premium,
+        "🗂 VIP Codes": cmd_codes,
+        "📢 Force Join": cmd_forcejoin,
+        "👥 Users": cmd_users,
+        "💎 Give Premium": cmd_givepremium,
+        "📣 Broadcast": cmd_broadcast,
+        "🛠 Maintenance: ON": cmd_maintenance,
+        "🛠 Maintenance: OFF": cmd_maintenance,
+        "💤 Sleep: ON": cmd_sleep,
+        "💤 Sleep: OFF": cmd_sleep,
+        "🔐 Login": cmd_login,
+        "🔓 Logout": cmd_logout,
+        "📋 Admin List": cmd_adminlist,
+        "➕ Add Admin": cmd_addadmin,
+        "➖ Remove Admin": cmd_removeadmin,
+        "🧹 Clean Temp": cmd_clean,
+        "🆘 Support": cmd_support,
+        "👑 My Plan / Validity": cmd_myplan,
+        "❌ Hide Menu": cmd_hide,
+        "🔗 Single Link": start_single_flow,
+        "🔗 Single Link": start_single_flow,
         "💎 Premium Plans": cmd_plan,
         "🎟 VIP कोड डालें": lambda u, c: u.message.reply_text("🎟 अपना VIP कोड भेजें:", reply_markup=vip_redeem_prompt_keyboard()),
         "📥 All Media": start_allmedia_flow,
-        "🟢 📥 All Media": start_allmedia_flow,
+        "📥 All Media": start_allmedia_flow,
         "🧵 Topic Transfer": start_topic_flow,
-        "🟢 🧵 Topic Transfer": start_topic_flow,
+        "🧵 Topic Transfer": start_topic_flow,
         "⚙️ Custom Setting": cmd_settings,
-        "🟢 ⚙️ Custom Setting": cmd_settings,
+        "⚙️ Custom Setting": cmd_settings,
         "🎯 Set Target": cmd_settarget,
-        "🟢 🎯 Set Target": cmd_settarget,
+        "🎯 Set Target": cmd_settarget,
         "☁️ Drive Mode": cmd_drive,
-        "🟢 ☁️ Drive Mode": cmd_drive,
+        "☁️ Drive Mode": cmd_drive,
         "🔐 Login": cmd_login,
-        "🟢 🔐 Login": cmd_login,
+        "🔐 Login": cmd_login,
         "🔓 Logout": cmd_logout,
-        "🟢 🔓 Logout": cmd_logout,
+        "🔓 Logout": cmd_logout,
         "📊 Live Status": cmd_status,
-        "🟢 📊 Live Status": cmd_status,
+        "📊 Live Status": cmd_status,
         "🛑 Stop Task": cmd_stop,
-        "🟢 🛑 Stop Task": cmd_stop,
+        "🛑 Stop Task": cmd_stop,
         "🎟 Generate VIP": cmd_premium,
-        "🟢 🎟 Generate VIP": cmd_premium,
+        "🎟 Generate VIP": cmd_premium,
         "🗂 VIP Codes": cmd_codes,
-        "🟢 🗂 VIP Codes": cmd_codes,
+        "🗂 VIP Codes": cmd_codes,
         "📢 Force Join": cmd_forcejoin,
-        "🟢 📢 Force Join": cmd_forcejoin,
+        "📢 Force Join": cmd_forcejoin,
         "👥 Users": cmd_users,
-        "🟢 👥 Users": cmd_users,
+        "👥 Users": cmd_users,
         "💎 Give Premium": cmd_givepremium,
-        "🟢 💎 Give Premium": cmd_givepremium,
+        "💎 Give Premium": cmd_givepremium,
         "🛠 Maintenance: ON": cmd_maintenance,
         "🛠 Maintenance: OFF": cmd_maintenance,
         "💤 Sleep: ON": cmd_sleep,
         "💤 Sleep: OFF": cmd_sleep,
         "📣 Broadcast": cmd_broadcast,
-        "🟢 📣 Broadcast": cmd_broadcast,
+        "📣 Broadcast": cmd_broadcast,
         "👑 My Plan / Validity": cmd_myplan,
-        "🟢 👑 My Plan / Validity": cmd_myplan,
+        "👑 My Plan / Validity": cmd_myplan,
         "➕ Add Admin": cmd_addadmin,
-        "🟢 ➕ Add Admin": cmd_addadmin,
+        "➕ Add Admin": cmd_addadmin,
         "➖ Remove Admin": cmd_removeadmin,
-        "🟢 ➖ Remove Admin": cmd_removeadmin,
+        "➖ Remove Admin": cmd_removeadmin,
         "📋 Admin List": cmd_adminlist,
-        "🟢 📋 Admin List": cmd_adminlist,
+        "📋 Admin List": cmd_adminlist,
         "🆘 Support": cmd_support,
-        "🟢 🆘 Support": cmd_support,
+        "🆘 Support": cmd_support,
         "🧹 Clean Temp": cmd_clean,
-        "🟢 🧹 Clean Temp": cmd_clean,
+        "🧹 Clean Temp": cmd_clean,
         "❌ Hide Menu": cmd_hide,
-        "🟢 ❌ Hide Menu": cmd_hide,
+        "❌ Hide Menu": cmd_hide,
     }
     if text in button_map:
         await button_map[text](update, context)
         return
 
-    if text in ("⏸ Pause / ▶️ Resume", "🟢 ⏸ Pause / ▶️ Resume"):
+    if text in ("⏸ Pause / ▶️ Resume", "⏸ Pause / ▶️ Resume"):
         if store.task.active:
             store.task.paused = not store.task.paused
             await update.message.reply_text("⏸ Paused" if store.task.paused else "▶️ Resumed")

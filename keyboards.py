@@ -15,29 +15,29 @@ def main_reply_keyboard(
         maint_label = "🛠 Maintenance: ON" if maintenance_on else "🛠 Maintenance: OFF"
         sleep_label = "💤 Sleep: ON" if sleep_on else "💤 Sleep: OFF"
         rows = [
-            [KeyboardButton("🟢 🔗 Single Link"), KeyboardButton("🟢 📥 All Media"), KeyboardButton("🟢 🧵 Topic Transfer")],
-            [KeyboardButton("🟢 ⚙️ Custom Setting"), KeyboardButton("🟢 🎯 Set Target"), KeyboardButton("🟢 ☁️ Drive Mode")],
-            [KeyboardButton("🟢 📊 Live Status"), KeyboardButton("🟢 ⏸ Pause / ▶️ Resume"), KeyboardButton("🟢 🛑 Stop Task")],
-            [KeyboardButton("🟢 🎟 Generate VIP"), KeyboardButton("🟢 🗂 VIP Codes"), KeyboardButton("🟢 📢 Force Join")],
-            [KeyboardButton("🟢 👥 Users"), KeyboardButton("🟢 💎 Give Premium"), KeyboardButton("🟢 📣 Broadcast")],
-            [KeyboardButton(f"🟢 {maint_label}"), KeyboardButton(f"🟢 {sleep_label}"), KeyboardButton("🟢 🔐 Login")],
-            [KeyboardButton("🟢 🔓 Logout"), KeyboardButton("🟢 📋 Admin List"), KeyboardButton("🟢 ➕ Add Admin")],
-            [KeyboardButton("🟢 ➖ Remove Admin"), KeyboardButton("🟢 🧹 Clean Temp"), KeyboardButton("🟢 🆘 Support")],
-            [KeyboardButton("🟢 👑 My Plan / Validity"), KeyboardButton("🟢 ❌ Hide Menu")],
+            [KeyboardButton("🔗 Single Link"), KeyboardButton("📥 All Media"), KeyboardButton("🧵 Topic Transfer")],
+            [KeyboardButton("⚙️ Custom Setting"), KeyboardButton("🎯 Set Target"), KeyboardButton("☁️ Drive Mode")],
+            [KeyboardButton("📊 Live Status"), KeyboardButton("⏸ Pause / ▶️ Resume"), KeyboardButton("🛑 Stop Task")],
+            [KeyboardButton("🎟 Generate VIP"), KeyboardButton("🗂 VIP Codes"), KeyboardButton("📢 Force Join")],
+            [KeyboardButton("👥 Users"), KeyboardButton("💎 Give Premium"), KeyboardButton("📣 Broadcast")],
+            [KeyboardButton(f"{maint_label}"), KeyboardButton(f"{sleep_label}"), KeyboardButton("🔐 Login")],
+            [KeyboardButton("🔓 Logout"), KeyboardButton("📋 Admin List"), KeyboardButton("➕ Add Admin")],
+            [KeyboardButton("➖ Remove Admin"), KeyboardButton("🧹 Clean Temp"), KeyboardButton("🆘 Support")],
+            [KeyboardButton("👑 My Plan / Validity"), KeyboardButton("❌ Hide Menu")],
         ]
     elif is_admin:
         rows = [
-            [KeyboardButton("🟢 🔗 Single Link"), KeyboardButton("🟢 📥 All Media"), KeyboardButton("🟢 🧵 Topic Transfer")],
-            [KeyboardButton("🟢 ⚙️ Custom Setting"), KeyboardButton("🟢 🎯 Set Target"), KeyboardButton("🟢 ☁️ Drive Mode")],
-            [KeyboardButton("🟢 📊 Live Status"), KeyboardButton("🟢 ⏸ Pause / ▶️ Resume"), KeyboardButton("🟢 🛑 Stop Task")],
+            [KeyboardButton("🔗 Single Link"), KeyboardButton("📥 All Media"), KeyboardButton("🧵 Topic Transfer")],
+            [KeyboardButton("⚙️ Custom Setting"), KeyboardButton("🎯 Set Target"), KeyboardButton("☁️ Drive Mode")],
+            [KeyboardButton("📊 Live Status"), KeyboardButton("⏸ Pause / ▶️ Resume"), KeyboardButton("🛑 Stop Task")],
             [KeyboardButton("🔐 Login"), KeyboardButton("🔓 Logout"), KeyboardButton("🧹 Clean Temp")],
             [KeyboardButton("🆘 Support"), KeyboardButton("👑 My Plan / Validity"), KeyboardButton("❌ Hide Menu")],
         ]
     elif has_premium_plan:
         rows = [
-            [KeyboardButton("🟢 🔗 Single Link"), KeyboardButton("🟢 📥 All Media"), KeyboardButton("🟢 🧵 Topic Transfer")],
-            [KeyboardButton("🟢 ⚙️ Custom Setting"), KeyboardButton("🟢 🎯 Set Target"), KeyboardButton("🟢 ☁️ Drive Mode")],
-            [KeyboardButton("🟢 📊 Live Status"), KeyboardButton("🟢 ⏸ Pause / ▶️ Resume"), KeyboardButton("🟢 🛑 Stop Task")],
+            [KeyboardButton("🔗 Single Link"), KeyboardButton("📥 All Media"), KeyboardButton("🧵 Topic Transfer")],
+            [KeyboardButton("⚙️ Custom Setting"), KeyboardButton("🎯 Set Target"), KeyboardButton("☁️ Drive Mode")],
+            [KeyboardButton("📊 Live Status"), KeyboardButton("⏸ Pause / ▶️ Resume"), KeyboardButton("🛑 Stop Task")],
             [KeyboardButton("👑 My Plan / Validity"), KeyboardButton("🔐 Login"), KeyboardButton("🔓 Logout")],
             [KeyboardButton("🆘 Support"), KeyboardButton("🧹 Clean Temp"), KeyboardButton("❌ Hide Menu")],
         ]
@@ -329,8 +329,8 @@ def drive_setup_keyboard(has_json: bool) -> InlineKeyboardMarkup:
 def channel_style_mode_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([
         [
-            InlineKeyboardButton("🟢 Simple Mode", callback_data="cstyle_simple"),
-            InlineKeyboardButton("🟢 Custom Mode", callback_data="cstyle_custom"),
+            InlineKeyboardButton("Simple Mode", callback_data="cstyle_simple"),
+            InlineKeyboardButton("Custom Mode", callback_data="cstyle_custom"),
         ],
         [InlineKeyboardButton("❌ Cancel", callback_data="cancel_flow")],
     ])
@@ -339,12 +339,12 @@ def channel_style_mode_keyboard() -> InlineKeyboardMarkup:
 def custom_color_theme_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup([
         [
-            InlineKeyboardButton("🟢 🌸 Light Pink", callback_data="ctheme_light_pink"),
-            InlineKeyboardButton("🟢 🩵 Light Blue", callback_data="ctheme_light_blue"),
+            InlineKeyboardButton("🌸 Light Pink", callback_data="ctheme_light_pink"),
+            InlineKeyboardButton("🩵 Light Blue", callback_data="ctheme_light_blue"),
         ],
         [
-            InlineKeyboardButton("🟢 💛 Light Yellow", callback_data="ctheme_light_yellow"),
-            InlineKeyboardButton("🟢 💚 Light Green", callback_data="ctheme_light_green"),
+            InlineKeyboardButton("💛 Light Yellow", callback_data="ctheme_light_yellow"),
+            InlineKeyboardButton("💚 Light Green", callback_data="ctheme_light_green"),
         ],
         [InlineKeyboardButton("❌ Cancel", callback_data="cancel_flow")],
     ])
