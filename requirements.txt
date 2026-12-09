@@ -1,7 +1,0 @@
-python-telegram-bot[job-queue]==21.6
-pyrogram==2.0.106
-tgcrypto==1.2.5
-aiohttp==3.10.10
-google-api-python-client==2.149.0
-google-auth==2.35.0
-google-auth-httplib2==0.2.0
